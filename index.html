@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="Neyaz Alam">
+    <title>Neyaz Alam // AI/ML Developer & UI Architect</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- CUSTOMIZATION VARIABLES --- */
+        :root {
+            --bg-color: #0d1117;
+            --primary-glow-color: #4a00e0;
+            --secondary-glow-color: #8e2de2;
+            --text-color: #c9d1d9;
+            --text-color-secondary: #8b949e;
+            --border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            cursor: default;
+        }
+
+        #three-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        /* --- UI ELEMENTS: GLASSMORPHISM --- */
+        .glass-panel {
+            background: rgba(16, 20, 27, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 16px;
+            background: radial-gradient(800px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), 
+                        rgba(142, 45, 226, 0.1),
+                        transparent 40%);
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+
+        .glass-panel:hover::before {
+            opacity: 1;
+        }
+
+        .glass-panel:hover {
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 30px rgba(0,0,0,0.2);
+        }
+
+        /* --- Scroll Animation --- */
+        .scroll-reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94), transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        .scroll-reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Typewriter caret */
+        .typewriter::after {
+            content: '|';
+            font-weight: 600;
+            color: var(--primary-glow-color);
+            animation: blink 0.7s infinite;
+        }
+
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+
+        .hero-title {
+            background: -webkit-linear-gradient(45deg, #a770ef, #cf8bf3, #fdb99b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .section-title {
+            background: -webkit-linear-gradient(45deg, #c9d1d9, #8b949e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .tech-tag {
+            background: rgba(142, 45, 226, 0.15);
+            border: 1px solid rgba(142, 45, 226, 0.3);
+            color: #cf8bf3;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+    
+    <canvas id="three-canvas"></canvas>
+
+    <main class="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        
+        <!-- HERO SECTION -->
+        <section id="hero" class="min-h-screen flex flex-col items-center justify-center text-center">
+            <h1 class="text-5xl sm:text-7xl md:text-8xl font-bold hero-title">NEYAZ ALAM</h1>
+            <p id="typewriter-text" class="mt-4 text-lg sm:text-2xl text-gray-400 typewriter"></p>
+            <a href="#about-me" class="mt-16 animate-bounce bg-white/10 p-2 rounded-full">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+            </a>
+        </section>
+
+        <!-- ABOUT ME SECTION -->
+        <section id="about-me" class="py-24 sm:py-32 scroll-reveal">
+            <div class="max-w-4xl mx-auto">
+                <h2 class="text-4xl sm:text-5xl font-bold text-center section-title mb-12">About Me</h2>
+                <div class="glass-panel p-8 sm:p-10 text-center text-lg leading-relaxed text-gray-300">
+                    <p>
+                        I am a passionate and driven third-year B.Tech CSE student specializing in Artificial Intelligence and Machine Learning. My fascination lies in building intelligent systems that not only solve complex real-world problems but are also presented through intuitive and beautiful user interfaces. I thrive on turning innovative ideas into tangible, impactful technology.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SKILLS SECTION -->
+        <section id="skills" class="py-24 sm:py-32 scroll-reveal">
+            <div class="max-w-4xl mx-auto">
+                <h2 class="text-4xl sm:text-5xl font-bold text-center section-title mb-12">My Tech Stack</h2>
+                <div class="glass-panel p-8 sm:p-10">
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-8 text-center text-gray-300">
+                        
+                        <!-- Skill Item -->
+                        <div class="flex flex-col items-center gap-2">
+                             <svg class="w-12 h-12 text-purple-400" fill="currentColor" viewBox="0 0 24 24"><path d="M16.89,8.23l-4.11,2.9,4.11,2.89V8.23M18,17.25V6.75L12.75,3L3,8.25v7.5L8.25,21l4-2.67,4.07,2.65L18,19.94v-1.19l-1.75-.88L18,17.25Z"/></svg>
+                            <span class="font-medium">Python</span>
+                        </div>
+                        
+                        <!-- Skill Item -->
+                        <div class="flex flex-col items-center gap-2">
+                             <svg class="w-12 h-12 text-purple-400" fill="currentColor" viewBox="0 0 24 24"><path d="M5,11H8V8H5V11M5,18H8V15H5V18M10,18H13V15H10V18M17.5,13.5C18.6,13.5 19.5,12.6 19.5,11.5C19.5,10.4 18.6,9.5 17.5,9.5C16.4,9.5 15.5,10.4 15.5,11.5C15.5,12.6 16.4,13.5 17.5,13.5M10,11H13V8H10V11M21.5,11.5C21.5,12.2 21.2,12.9 20.8,13.4L22.5,15.2L21.2,16.5L19.5,14.8C19,15.2 18.3,15.5 17.5,15.5C15.6,15.5 14,13.7 14,11.5C14,9.3 15.6,7.5 17.5,7.5C19.4,7.5 21.5,9.3 21.5,11.5Z"/></svg>
+                            <span class="font-medium">TensorFlow</span>
+                        </div>
+                        
+                        <!-- Skill Item -->
+                        <div class="flex flex-col items-center gap-2">
+                            <svg class="w-12 h-12 text-purple-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12.33,14.67L15.33,12L12.33,9.33V14.67M19,12L16,14.67V9.33L19,12M5,12L8,9.33V14.67L5,12M12,5L5.33,8.67V15.33L12,19L18.67,15.33V8.67L12,5Z"/></svg>
+                            <span class="font-medium">PyTorch</span>
+                        </div>
+
+                        <!-- Skill Item -->
+                        <div class="flex flex-col items-center gap-2">
+                             <svg class="w-12 h-12 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
+                            <span class="font-medium">JavaScript</span>
+                        </div>
+                        
+                        <!-- Skill Item -->
+                        <div class="flex flex-col items-center gap-2">
+                             <svg class="w-12 h-12 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            <span class="font-medium">React.js</span>
+                        </div>
+
+                         <!-- Skill Item -->
+                        <div class="flex flex-col items-center gap-2">
+                           <svg class="w-12 h-12 text-purple-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12,2L1,9l11,7 11-7L12,2m4.6,8.8L12,14.1 7.4,10.8l4.6-2.9 4.6,2.9m-4.6,8.8V15l4.6-2.9 2,1.2v-3l-6.6-4-6.6,4v6l6.6,4Z"/></svg>
+                            <span class="font-medium">Node.js</span>
+                        </div>
+
+                        <!-- Skill Item -->
+                        <div class="flex flex-col items-center gap-2">
+                             <svg class="w-12 h-12 text-purple-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12,2A10,10 0 0,0 2,12C2,16.42 4.87,20.17 8.84,21.5C9.34,21.58 9.5,21.27 9.5,21C9.5,20.77 9.5,20.14 9.5,19.31C6.73,19.91 6.14,17.97 6.14,17.97C5.68,16.81 5.03,16.5 5.03,16.5C4.12,15.88 5.1,15.9 5.1,15.9C6.1,15.97 6.63,16.93 6.63,16.93C7.5,18.45 8.97,18 9.54,17.73C9.63,17.11 9.89,16.67 10.17,16.42C7.95,16.17 5.62,15.31 5.62,11.5C5.62,10.39 6,9.5 6.65,8.79C6.55,8.54 6.2,7.5 6.75,6.15C6.75,6.15 7.59,5.88 9.5,7.17C10.29,6.95 11.15,6.84 12,6.84C12.85,6.84 13.71,6.95 14.5,7.17C16.41,5.88 17.25,6.15 17.25,6.15C17.8,7.5 17.45,8.54 17.35,8.79C18,9.5 18.38,10.39 18.38,11.5C18.38,15.32 16.04,16.16 13.81,16.41C14.17,16.72 14.5,17.33 14.5,18.26C14.5,19.6 14.5,20.68 14.5,21C14.5,21.27 14.66,21.59 15.17,21.5C19.14,20.16 22,16.42 22,12A10,10 0 0,0 12,2Z"/></svg>
+                            <span class="font-medium">Git & GitHub</span>
+                        </div>
+                        
+                         <!-- Skill Item -->
+                         <div class="flex flex-col items-center gap-2">
+                             <svg class="w-12 h-12 text-purple-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12,2C15.31,2 18,4.69 18,8C18,12 15,16 12,22C9,16 6,12 6,8C6,4.69 8.69,2 12,2M12,11.5A3.5,3.5 0 0,1 8.5,8A3.5,3.5 0 0,1 12,4.5A3.5,3.5 0 0,1 15.5,8A3.5,3.5 0 0,1 12,11.5Z"/></svg>
+                             <span class="font-medium">Scikit-learn</span>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PROJECTS SECTION -->
+        <section id="projects" class="py-24 sm:py-32 scroll-reveal">
+            <div class="max-w-4xl mx-auto">
+                <h2 class="text-4xl sm:text-5xl font-bold text-center section-title mb-12">Featured Projects</h2>
+                <div class="grid md:grid-cols-2 gap-8">
+                    
+                    <!-- Project Card 1 -->
+                    <div class="glass-panel p-6 flex flex-col">
+                        <h3 class="text-xl font-bold text-gray-200 mb-2">Real-Time Emotion Detection</h3>
+                        <p class="text-gray-400 text-sm flex-grow mb-4">A web application that uses a CNN model with TensorFlow.js to detect and display human emotions in real-time from a webcam feed.</p>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                           <span class="tech-tag">TensorFlow.js</span>
+                           <span class="tech-tag">React</span>
+                           <span class="tech-tag">OpenCV</span>
+                        </div>
+                        <div class="flex items-center gap-4 mt-auto">
+                            <a href="#" class="text-purple-400 hover:text-white transition-colors">GitHub</a>
+                            <a href="#" class="text-purple-400 hover:text-white transition-colors">Live Demo</a>
+                        </div>
+                    </div>
+
+                    <!-- Project Card 2 -->
+                    <div class="glass-panel p-6 flex flex-col">
+                        <h3 class="text-xl font-bold text-gray-200 mb-2">Sentiment Analysis API</h3>
+                        <p class="text-gray-400 text-sm flex-grow mb-4">A RESTful API built with Node.js and PyTorch that analyzes the sentiment of a given text, classifying it as positive, negative, or neutral.</p>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                           <span class="tech-tag">PyTorch</span>
+                           <span class="tech-tag">Node.js</span>
+                           <span class="tech-tag">Flask</span>
+                           <span class="tech-tag">Docker</span>
+                        </div>
+                        <div class="flex items-center gap-4 mt-auto">
+                           <a href="#" class="text-purple-400 hover:text-white transition-colors">GitHub</a>
+                           <a href="#" class="text-purple-400 hover:text-white transition-colors">API Docs</a>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- CONNECT WITH ME SECTION -->
+        <section id="connect" class="py-24 sm:py-32 scroll-reveal">
+             <div class="max-w-4xl mx-auto">
+                <h2 class="text-4xl sm:text-5xl font-bold text-center section-title mb-12">Connect With Me</h2>
+                <div class="p-8 sm:p-10 glass-panel">
+                    <div id="social-links-container" class="flex flex-col gap-4">
+                        <!-- Social Icons will be injected here by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+    </main>
+    
+    <footer class="text-center py-8 text-gray-500 relative z-10">
+        <p>&copy; 2025 Neyaz Alam. All Rights Reserved.</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            /* --- THREE.JS 3D BACKGROUND --- */
+            let scene, camera, renderer, sphere;
+            const canvas = document.getElementById('three-canvas');
+
+            function initThree() {
+                scene = new THREE.Scene();
+                camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+                renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+                renderer.setSize(window.innerWidth, window.innerHeight);
+
+                // Using IcosahedronGeometry for a more complex sphere
+                const geometry = new THREE.IcosahedronGeometry(2.5, 1); 
+                const material = new THREE.MeshBasicMaterial({ color: 0x8e2de2, wireframe: true });
+                sphere = new THREE.Mesh(geometry, material);
+                scene.add(sphere);
+
+                camera.position.z = 5;
+            }
+
+            let mouseX = 0, mouseY = 0;
+            document.addEventListener('mousemove', (event) => {
+                mouseX = (event.clientX - window.innerWidth / 2) / 100;
+                mouseY = (event.clientY - window.innerHeight / 2) / 100;
+            });
+
+            function animateThree() {
+                requestAnimationFrame(animateThree);
+
+                // Rotation
+                sphere.rotation.x += 0.0005;
+                sphere.rotation.y += 0.001;
+
+                // Mouse movement interaction
+                camera.position.x += (mouseX - camera.position.x) * 0.05;
+                camera.position.y += (-mouseY - camera.position.y) * 0.05;
+                camera.lookAt(scene.position);
+
+                renderer.render(scene, camera);
+            }
+            
+            function onWindowResize() {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            }
+            window.addEventListener('resize', onWindowResize, false);
+            
+            initThree();
+            animateThree();
+            
+            /* --- Glass Panel Hover Effect --- */
+            const panels = document.querySelectorAll('.glass-panel');
+            panels.forEach(panel => {
+                panel.addEventListener('mousemove', e => {
+                    const rect = panel.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    panel.style.setProperty('--mouse-x', `${x}px`);
+                    panel.style.setProperty('--mouse-y', `${y}px`);
+                });
+            });
+
+            /* --- TYPEWRITER EFFECT --- */
+            const typewriterElement = document.getElementById('typewriter-text');
+            const phrases = [
+                "AI/ML Developer",
+                "Creative UI Architect",
+                "Third-Year B.Tech Student",
+                "Innovator & Problem Solver"
+            ];
+            let phraseIndex = 0;
+            let charIndex = 0;
+
+            function type() {
+                if (charIndex < phrases[phraseIndex].length) {
+                    typewriterElement.textContent += phrases[phraseIndex].charAt(charIndex);
+                    charIndex++;
+                    setTimeout(type, 100);
+                } else {
+                    setTimeout(erase, 2000);
+                }
+            }
+
+            function erase() {
+                if (charIndex > 0) {
+                    typewriterElement.textContent = phrases[phraseIndex].substring(0, charIndex - 1);
+                    charIndex--;
+                    setTimeout(erase, 50);
+                } else {
+                    phraseIndex = (phraseIndex + 1) % phrases.length;
+                    setTimeout(type, 500);
+                }
+            }
+            
+            type();
+
+            /* --- SOCIAL MEDIA ICONS --- */
+            const socialLinks = [
+                { name: 'GitHub', url: 'https://github.com/', type: 'svg', data: '<path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>' },
+                { name: 'LinkedIn', url: 'https://linkedin.com/in/', type: 'svg', data: '<path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle>' },
+                { name: 'Instagram', url: 'https://www.instagram.com/_mr_neyaz__?igsh=OTF0M3JzaXN0eHF2', type: 'svg', data: '<rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>' },
+                { name: 'Facebook', url: 'https://www.facebook.com/neyaz.alam.9440?mibextid=ZbWKwL', type: 'svg', data: '<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path>' },
+                { name: 'WhatsApp', url: 'https://wa.me/9083797905', type: 'svg', data: '<path d="M21.03 3.03A10.45 10.45 0 0 0 12.01 2C6.5 2 2.02 6.48 2.02 11.99c0 1.75.45 3.49 1.32 5l-1.55 4.65 4.79-1.52a10.4 10.4 0 0 0 4.98 1.26h.01c5.51 0 9.99-4.48 9.99-9.99a10.47 10.47 0 0 0-2.58-6.95zM12.01 20.15h-.01a8.62 8.62 0 0 1-4.38-1.22l-.31-.18-3.26.97.99-3.21-.2-.32a8.6 8.6 0 0 1-1.35-4.57c0-4.63 3.76-8.4 8.4-8.4a8.39 8.39 0 0 1 8.39 8.4c0 4.63-3.76 8.39-8.4 8.39zm4.52-6.13c-.26-.13-1.55-.76-1.79-.85-.24-.09-.42-.13-.59.13-.17.26-.68.85-.83 1.02-.15.17-.3.19-.55.06-.25-.13-1.07-.39-2.04-1.26-.75-.68-1.26-1.52-1.41-1.78-.15-.26-.02-.4.12-.53.12-.12.26-.3.39-.45.13-.15.17-.26.26-.42.09-.17.04-.31-.02-.44s-.59-1.43-.81-1.95c-.21-.52-.43-.45-.59-.46-.16-.01-.33-.01-.5-.01s-.42.06-.64.31c-.22.25-.86.83-.86 2.02s.88 2.34 1 2.51c.12.17 1.74 2.65 4.22 3.72.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.55-.63 1.77-1.23.22-.6.22-1.12.15-1.23-.07-.12-.25-.19-.5-.32z"></path>'}
+            ];
+
+            const container = document.getElementById('social-links-container');
+            socialLinks.forEach(link => {
+                const a = document.createElement('a');
+                a.href = link.url;
+                a.target = '_blank';
+                a.rel = 'noopener noreferrer';
+                a.className = 'group social-link-item flex items-center justify-between p-4 rounded-xl bg-white/5 border border-white/10 hover:border-purple-500/50 hover:bg-white/10 transition-all duration-300 transform hover:scale-105';
+                
+                a.innerHTML = `
+                    <div class="flex items-center gap-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-400 group-hover:text-white transition-colors duration-300">${link.data}</svg>
+                        <span class="text-lg font-medium text-gray-400 group-hover:text-white transition-colors duration-300">${link.name}</span>
+                    </div>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-500 group-hover:text-purple-400 transition-all duration-300 group-hover:translate-x-1">
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                        <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                `;
+                
+                container.appendChild(a);
+            });
+
+            /* --- SCROLL REVEAL ANIMATION --- */
+            const scrollElements = document.querySelectorAll('.scroll-reveal');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        // Optional: unobserve after revealing to save resources
+                        // observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            scrollElements.forEach(el => observer.observe(el));
+        });
+    </script>
+</body>
+</html>
